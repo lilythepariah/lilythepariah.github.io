@@ -101,8 +101,8 @@ function close_lightbox() {
 	const solution_size  = $("#solution_size");
 	const solution_panel = $("#solution_panel");
 
-	const icon_str = "./resources/skyblock/stat_icons/strength.webp";
-	const icon_cd  = "./resources/skyblock/stat_icons/crit_damage.webp";
+	const icon_str = "/resources/skyblock/stat_icons/strength.webp";
+	const icon_cd  = "/resources/skyblock/stat_icons/crit_damage.webp";
  
 	const pool = [];
 
@@ -169,7 +169,7 @@ function close_lightbox() {
 
 {
 	let powers;
-	fetch("./resources/skyblock/accessory_powers.json")
+	fetch("/resources/skyblock/accessory_powers.json")
 		.then(response => {
 			if (!response.ok)
 				throw new Error(`HTTP error! Status: ${response.status}`);
@@ -261,8 +261,6 @@ function close_lightbox() {
 				}
 			}
 		}
-
-		console.log(str, cd, str_mult, cd_mult, dmg_bonus, ap, tp, damage, desired_damage, results);
 
 		return results;
 	}
