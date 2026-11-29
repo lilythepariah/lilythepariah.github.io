@@ -376,14 +376,4 @@ input:focus {
 	color: var(--text);
 }
 
-.hide {
-	display: none;
-}
 
-/*
-// the font is not centered vertically. this fixes it but then it wont align with the icons :(
-.solution_answer div div {
-	position: relative;
-	top: 2px;
-}
-*/

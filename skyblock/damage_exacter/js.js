@@ -96,9 +96,7 @@ function close_lightbox() {
 }
 
 {
-	const text_at_least  = $("#solution_text_at_least");
-	const text_s         = $("#solution_text_s");
-	const solution_size  = $("#solution_size");
+	const solution_text  = $("#solution_text");
 	const solution_panel = $("#solution_panel");
 
 	const icon_str = "/resources/skyblock/stat_icons/strength.webp";
@@ -122,7 +120,7 @@ function close_lightbox() {
 	 *		</div>
 	 *	</div>
 	 */
-	const row = (power, str, cd) => {
+	const row = () => {
 		const panel_row = e("panel_row");
 
 		const label = e("label");
@@ -134,35 +132,30 @@ function close_lightbox() {
 		answer.append(r0, r1);
 		panel_row.append(label, answer);
 
-		const values = (a, b, c) => {
+		return {row : panel_row, values : (a, b, c) => {
 			label.textContent = a;
 			str_text.textContent = b;
 			cd_text.textContent = c;
-		};
-		values(power, str, cd);
+		}};
+	};
 
-		return {row : panel_row, values};
-	}
+	const get_solution_text = (size) => {
+		if (size == 0) return "there are no solutions.";
+		if (size == 1) return "there is at least 1 solution.";
+		return `there are at least ${size} solutions.`;
+	};
 
+	let rendered = solution_panel.children.length - 1;
 	function render_solutions(solutions) {
 		let size = solutions.length;
 
-		text_at_least.classList.toggle("hide", size == 0);
-		text_s.classList.toggle("hide", size == 1);
-		solution_size.textContent = size == 0 ? "no" : size;
+		solution_text.textContent = get_solution_text(size);
 
-		for (let s = solutions[pool.length]; pool.length < size;)
-			pool.push(row(s.name, s.str_tuning, s.cd_tuning));
+		solutions.forEach((s, i) => (pool[i] ??= row()).values(s.name, s.str_tuning, s.cd_tuning));
 
-		for (let i = 0, s = solutions[i]; i < size; s = solutions[++i])
-			pool[i].values(s.name, s.str_tuning, s.cd_tuning);
-
-		let rendered = solution_panel.children.length - 1;
-		while (rendered > size) 
-			solution_panel.removeChild(pool[--rendered].row);
-		
-		while (rendered < size)
-			solution_panel.appendChild(pool[rendered++].row);
+		// reconcile only the difference — same DOM ops as before, less bookkeeping
+		while (rendered > size) pool[--rendered].row.remove();
+		while (rendered < size) solution_panel.append(pool[rendered++].row);
 	}
 }
 
@@ -179,7 +172,7 @@ function close_lightbox() {
 
 	const get_ap_multiplier = (ap) => 29.97 * Math.log(0.0019 * ap + 1) ** 1.2;
 
-	const EPSILON = 1 - 2 ** -20;
+	const ALMOST_ONE = 1 - 2 ** -20;
 	function solve(str, cd, str_mult, cd_mult, dmg_bonus, ap, tp, damage, desired_damage) {
 		const results = [];
 
@@ -191,7 +184,7 @@ function close_lightbox() {
 		const INV_CD_MULT = 1 / cd_mult;
 
 		const dmg_per_S_CD = DAMAGE_MULTIPLIER *  0.0001;
-		const TARGET_HI = desired_damage + EPSILON;
+		const TARGET_HI = desired_damage + ALMOST_ONE;
 		const Q_low  = 10000 * desired_damage * INV_DAMAGE_MULTIPLIER;
 		const Q_high = 10000 * TARGET_HI * INV_DAMAGE_MULTIPLIER;
 
@@ -199,7 +192,7 @@ function close_lightbox() {
 		for (const power of powers) {
 			const STR_PRE_MULT = str + AP_MULTIPLIER * power.multiplier_str + power.bonus_str;
 			const CD_PRE_MULT  = cd  + AP_MULTIPLIER * power.multiplier_cd  + power.bonus_cd;
-	
+
 			const C0 = str_mult * STR_PRE_MULT + 100; // 100 + FINAL_STR at k_str = 0
 			const D0 = cd_mult  * CD_PRE_MULT  + 100; // 100 + FINAL_CD  at k_cd  = 0
 
@@ -213,15 +206,15 @@ function close_lightbox() {
 			 	const bound = Math.floor(negC0_over_str_mult) + 1;
 			 	if (bound > k_str_low) k_str_low = bound;
 			}
-	
+
 			// S · D0 ≤ Q_high  (when D0 > 0)
 			if (D0 > 0) {
 				const bound = Math.floor((Q_high / D0 - C0) * INV_STR_MULT);
 				if (bound < k_str_high) k_str_high = bound;
 			}
-	
+
 			if (k_str_low > k_str_high) continue;
-	
+
 			// yay middle school math
 			// Q_low ≤ S · (H − cd_mult·k_str)
 			//   →  −str_mult·cd_mult·k² + (str_mult·H − C0·cd_mult)·k + (C0·H − Q_low) ≥ 0
@@ -230,7 +223,7 @@ function close_lightbox() {
 			const b = str_mult * H - C0 * cd_mult;
 			const disc = b * b - 4 * a * (C0 * H - Q_low);
 			if (disc < 0) continue;
-	
+
 			// I DIDNT WANT TO INVERT AND DO MULTIPLY THE INVERSE BUT SOMEHOW THIS IS 30% FASTER ITS NOT EVEN IN A LOOP LIKE HELLO??
 			const sqrt_disc = Math.sqrt(disc);
 			const inv_2a = 0.5 / a;
