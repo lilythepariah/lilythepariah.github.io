@@ -69,13 +69,7 @@ function close_lightbox() {
 		minimumFractionDigits: 0,
 		maximumFractionDigits: 0,
 	});
-	
-	/**
-	 * return an array of colored spans that looks like a damage splash in game.
-	 * 
-	 * @param {number} damage - the damage it changes to
-	 * @returns {Array} array containing the spans
-	 */
+
 	const damage_splash = (damage) => {
 		let spans = [];
 	
@@ -153,7 +147,6 @@ function close_lightbox() {
 
 		solutions.forEach((s, i) => (pool[i] ??= row()).values(s.name, s.str_tuning, s.cd_tuning));
 
-		// reconcile only the difference — same DOM ops as before, less bookkeeping
 		while (rendered > size) pool[--rendered].row.remove();
 		while (rendered < size) solution_panel.append(pool[rendered++].row);
 	}
@@ -161,100 +154,110 @@ function close_lightbox() {
 
 
 {
-	let powers;
+	let pc;
+
 	fetch("/resources/skyblock/accessory_powers.json")
 		.then(response => {
-			if (!response.ok)
-				throw new Error(`HTTP error! Status: ${response.status}`);
+			if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
 			return response.json();
 		})
-		.then(data => { powers = data; update();});
+		.then(data => {
+			pc = {
+				names:          data.map(p => p.name),
+				multiplier_str: Float64Array.from(data, p => p.multiplier_str),
+				multiplier_cd:  Float64Array.from(data, p => p.multiplier_cd),
+				bonus_str:      Float64Array.from(data, p => p.bonus_str),
+				bonus_cd:       Float64Array.from(data, p => p.bonus_cd),
+				length: data.length,
+			};
+			update();
+		});
 
 	const get_ap_multiplier = (ap) => 29.97 * Math.log(0.0019 * ap + 1) ** 1.2;
 
-	const ALMOST_ONE = 1 - 2 ** -20;
 	function solve(str, cd, str_mult, cd_mult, dmg_bonus, ap, tp, damage, desired_damage) {
 		const results = [];
 
-		const WEAPON_DAMAGE = damage + 5;
-		const AP_MULTIPLIER = get_ap_multiplier(ap);
-		const DAMAGE_MULTIPLIER = WEAPON_DAMAGE * (1 + dmg_bonus);
-		const INV_DAMAGE_MULTIPLIER =  1 / DAMAGE_MULTIPLIER;
-		const INV_STR_MULT = 1 / str_mult;
-		const INV_CD_MULT = 1 / cd_mult;
+		const WEAPON_DAMAGE     = damage + 5;
+		const AP_MULTIPLIER     = get_ap_multiplier(ap);
+		const INV_DAMAGE_MULT   = 1 / (WEAPON_DAMAGE * (1 + dmg_bonus));
+		const INV_STR_MULT      = 1 / str_mult;
+		const INV_CD_MULT       = 1 / cd_mult;
+		const TARGET_HI         = desired_damage + 1;
+		const Q_low             = 10000 * desired_damage * INV_DAMAGE_MULT;
+		const Q_high            = 10000 * TARGET_HI     * INV_DAMAGE_MULT;
+		const Ql_cd             = Q_low  * INV_CD_MULT;
+		const Qh_cd             = Q_high * INV_CD_MULT;
+		const OFFSET_BASE       = 100 * INV_CD_MULT;
 
-		const dmg_per_S_CD = DAMAGE_MULTIPLIER *  0.0001;
-		const TARGET_HI = desired_damage + ALMOST_ONE;
-		const Q_low  = 10000 * desired_damage * INV_DAMAGE_MULTIPLIER;
-		const Q_high = 10000 * TARGET_HI * INV_DAMAGE_MULTIPLIER;
+		for (let i = 0; i < pc.length; ++i) {
+			const STR_PRE_MULT = str + AP_MULTIPLIER * pc.multiplier_str[i] + pc.bonus_str[i];
+			const CD_PRE_MULT  = cd  + AP_MULTIPLIER * pc.multiplier_cd[i]  + pc.bonus_cd[i];
 
+			const C0     = str_mult * STR_PRE_MULT + 100;
+			const D0     = cd_mult  * CD_PRE_MULT  + 100;
+			const offset = OFFSET_BASE + CD_PRE_MULT;
 
-		for (const power of powers) {
-			const STR_PRE_MULT = str + AP_MULTIPLIER * power.multiplier_str + power.bonus_str;
-			const CD_PRE_MULT  = cd  + AP_MULTIPLIER * power.multiplier_cd  + power.bonus_cd;
+			let K_low = 0, K_high = tp;
 
-			const C0 = str_mult * STR_PRE_MULT + 100; // 100 + FINAL_STR at k_str = 0
-			const D0 = cd_mult  * CD_PRE_MULT  + 100; // 100 + FINAL_CD  at k_cd  = 0
-
-			let k_str_low  = 0;
-			let k_str_high = tp;
-
-			// S > 0  <=>  k_str > -C0/str_mult
-			// this is needed, okay?? what if you somehow have 3000 ap but is sb lv 30?? you would get negative strength with bizarre!!
 			const negC0_over_str_mult = -C0 * INV_STR_MULT;
+
 			if (negC0_over_str_mult >= 0) {
-			 	const bound = Math.floor(negC0_over_str_mult) + 1;
-			 	if (bound > k_str_low) k_str_low = bound;
+				const b = Math.floor(negC0_over_str_mult) + 1;
+				if (b > K_low) K_low = b;
 			}
-
-			// S · D0 ≤ Q_high  (when D0 > 0)
 			if (D0 > 0) {
-				const bound = Math.floor((Q_high / D0 - C0) * INV_STR_MULT);
-				if (bound < k_str_high) k_str_high = bound;
+				const b = Math.floor((Q_high / D0 - C0) * INV_STR_MULT);
+				if (b < K_high) K_high = b;
 			}
 
-			if (k_str_low > k_str_high) continue;
 
-			// yay middle school math
-			// Q_low ≤ S · (H − cd_mult·k_str)
-			//   →  −str_mult·cd_mult·k² + (str_mult·H − C0·cd_mult)·k + (C0·H − Q_low) ≥ 0
-			const H = D0 + cd_mult * tp;
-			const a = -str_mult * cd_mult;
-			const b = str_mult * H - C0 * cd_mult;
-			const disc = b * b - 4 * a * (C0 * H - Q_low);
-			if (disc < 0) continue;
+			if (K_low > K_high) continue;
 
-			// I DIDNT WANT TO INVERT AND DO MULTIPLY THE INVERSE BUT SOMEHOW THIS IS 30% FASTER ITS NOT EVEN IN A LOOP LIKE HELLO??
-			const sqrt_disc = Math.sqrt(disc);
-			const inv_2a = 0.5 / a;
-			const r1 = (-b - sqrt_disc) * inv_2a;
-			const r2 = (-b + sqrt_disc) * inv_2a;
 
-			k_str_low  = Math.max(Math.ceil(Math.min(r1, r2)), k_str_low);
-			k_str_high = Math.min(Math.floor(Math.max(r1, r2)), k_str_high);
+			if (offset > 0) {
+				const inv_off = 1 / offset;
+				const Kz_min  = Math.max(K_low, Math.ceil ((Ql_cd * inv_off - C0) * INV_STR_MULT));
+				const Kz_max  = Math.min(K_high, Math.floor((Qh_cd * inv_off - C0) * INV_STR_MULT), tp);
+				if (Kz_min <= Kz_max) {
+					results.push({ name: pc.names[i], str_tuning: Kz_min, cd_tuning: 0 }); continue;
+				}
+			}
 
-			if (k_str_low > k_str_high) continue;
-	
-			const Ql_cd  = Q_low  * INV_CD_MULT;
-			const Qh_cd  = Q_high * INV_CD_MULT;
-			const offset = 100 * INV_CD_MULT + CD_PRE_MULT;
+			const T = tp + offset;
+			if (T <= 0) continue;
 
-			// todo: fix ugly without making it slower
-			// yes its never getting fixed :pensive:
-			// #reasonsidontlikeprogramming
-			for (let k_str = k_str_low, S = C0 + str_mult * k_str_low; k_str <= k_str_high; ++k_str, S += str_mult) {
+			const a_q = str_mult;
+			const b_q = C0 - a_q * T;
+			const c_q = Ql_cd - C0 * T;
+			const disc_q = b_q * b_q - 4 * a_q * c_q;
+			if (disc_q < 0) continue;
+
+			const sqrt_disc = Math.sqrt(disc_q);
+			const inv_2a    = 0.5 / a_q;
+			let K_start = Math.max(K_low,  Math.ceil ((-b_q - sqrt_disc) * inv_2a));
+			let K_end   = Math.min(K_high, Math.floor((-b_q + sqrt_disc) * inv_2a), tp);
+			if (K_start > K_end) continue;
+
+			if (offset > 0) {
+				const K_A = Math.floor((Qh_cd / offset - C0) * INV_STR_MULT);
+				if (K_A < K_end) K_end = K_A;
+				if (K_start > K_end) continue;
+			}
+
+			let S = C0 + str_mult * K_start;
+			for (let K = K_start; K <= K_end; ++K, S += str_mult) {
 				const INV_S = 1 / S;
-				const k_cd = Math.max(0, Math.ceil(Ql_cd * INV_S - offset));
+				const U = Qh_cd * INV_S - offset;
+				if (U < 0) break;
 
-				if (k_cd > Math.min(Math.floor(Qh_cd * INV_S - offset), tp - k_str)) continue;
-
-				const fd = dmg_per_S_CD * S * (D0 + cd_mult * k_cd);
-				if (fd >= desired_damage && fd <= TARGET_HI) {
-					results.push({ name: power.name, str_tuning: k_str, cd_tuning: k_cd }); break;
+				const k_cd = Math.ceil(Ql_cd * INV_S - offset);
+				if (k_cd <= Math.floor(U) && k_cd <= tp - K) {
+					results.push({ name: pc.names[i], str_tuning: K, cd_tuning: k_cd });
+					break;
 				}
 			}
 		}
-
 		return results;
 	}
 }
@@ -265,11 +268,12 @@ preview_image.addEventListener("click", () => !mobile() && open_lightbox());
 preview_close.addEventListener("click", (e) => { close_dialog(); e.stopPropagation(); });
 backdrop.addEventListener("click", close_dialog);
 lightbox.addEventListener("click", close_lightbox);
-
 mq.addEventListener("change", () => { close_dialog(); close_lightbox();});
-[...$("#toggle_rows").children, ...$("#input_rows").children].forEach(
-	(row) => 
-		(row.querySelector(".label") || row.querySelector("label")).addEventListener("click", () => show_preview(row.querySelector("label").htmlFor))
+
+[...$("#toggle_rows").children, ...$("#input_rows").children].forEach((row) => 
+	(row.querySelector(".label") || row.querySelector("label")).addEventListener("click", 
+		() => show_preview(row.querySelector("label").htmlFor)
+	)
 );
 
 {

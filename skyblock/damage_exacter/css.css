@@ -67,6 +67,7 @@ header p {
 	align-items: center;
 	cursor: pointer;
 	padding: 0.5rem 0;
+	white-space: nowrap;
 }
 
 .row.filled label { color:var(--text); }
