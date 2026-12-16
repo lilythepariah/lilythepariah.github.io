@@ -156,7 +156,7 @@ function close_lightbox() {
 {
 	let pc;
 
-	fetch("/resources/skyblock/accessory_powers.json")
+	fetch("/resources/skyblock/data/accessory_powers.json")
 		.then(response => {
 			if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
 			return response.json();
@@ -178,17 +178,17 @@ function close_lightbox() {
 	function solve(str, cd, str_mult, cd_mult, dmg_bonus, ap, tp, damage, desired_damage) {
 		const results = [];
 
-		const WEAPON_DAMAGE     = damage + 5;
-		const AP_MULTIPLIER     = get_ap_multiplier(ap);
-		const INV_DAMAGE_MULT   = 1 / (WEAPON_DAMAGE * (1 + dmg_bonus));
-		const INV_STR_MULT      = 1 / str_mult;
-		const INV_CD_MULT       = 1 / cd_mult;
-		const TARGET_HI         = desired_damage + 1;
-		const Q_low             = 10000 * desired_damage * INV_DAMAGE_MULT;
-		const Q_high            = 10000 * TARGET_HI     * INV_DAMAGE_MULT;
-		const Ql_cd             = Q_low  * INV_CD_MULT;
-		const Qh_cd             = Q_high * INV_CD_MULT;
-		const OFFSET_BASE       = 100 * INV_CD_MULT;
+		const WEAPON_DAMAGE    = damage + 5;
+		const AP_MULTIPLIER    = get_ap_multiplier(ap);
+		const INV_DAMAGE_MULT  = 1 / (WEAPON_DAMAGE * (1 + dmg_bonus));
+		const INV_STR_MULT     = 1 / str_mult;
+		const INV_CD_MULT      = 1 / cd_mult;
+		const TARGET_HI        = desired_damage + 1;
+		const Q_low            = 10000 * desired_damage * INV_DAMAGE_MULT;
+		const Q_high           = 10000 * TARGET_HI     * INV_DAMAGE_MULT;
+		const Ql_cd            = Q_low  * INV_CD_MULT;
+		const Qh_cd            = Q_high * INV_CD_MULT;
+		const OFFSET_BASE      = 100 * INV_CD_MULT;
 
 		for (let i = 0; i < pc.length; ++i) {
 			const STR_PRE_MULT = str + AP_MULTIPLIER * pc.multiplier_str[i] + pc.bonus_str[i];
@@ -217,7 +217,7 @@ function close_lightbox() {
 
 			if (offset > 0) {
 				const inv_off = 1 / offset;
-				const Kz_min  = Math.max(K_low, Math.ceil ((Ql_cd * inv_off - C0) * INV_STR_MULT));
+				const Kz_min  = Math.max(K_low,  Math.ceil ((Ql_cd * inv_off - C0) * INV_STR_MULT));
 				const Kz_max  = Math.min(K_high, Math.floor((Qh_cd * inv_off - C0) * INV_STR_MULT), tp);
 				if (Kz_min <= Kz_max) {
 					results.push({ name: pc.names[i], str_tuning: Kz_min, cd_tuning: 0 }); continue;
@@ -289,7 +289,7 @@ mq.addEventListener("change", () => { close_dialog(); close_lightbox();});
 	});
 
 	$fn(".input_element_integer", force_integer);
-	$fn(".input_element_number", force_decimal);
+	$fn(".input_element_number",  force_decimal);
 }
 
 {
@@ -338,11 +338,3 @@ mq.addEventListener("change", () => { close_dialog(); close_lightbox();});
 function update() {
 	$("#final_damage").dispatchEvent(new Event("change"));
 }
-
-/** FOR TESTING
-render_damage_splash(333333);
-
-setTimeout(() => {
-	render_solutions(solve(1355.25, 667, 1.0675, 1.0175, 5, 2206, 300, 662, 676767));
-}, 1100)
-*/

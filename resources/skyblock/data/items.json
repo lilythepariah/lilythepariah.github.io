@@ -1,0 +1,22 @@
+{
+	"DERELICT_ASHE" : ["Derelict Ashe", 1, 1],
+	"ENCHANTED_BLAZE_POWDER" : ["Enchanted Blaze Powder", 1440, 1],
+	"ARROW_BUNDLE_MAGMA" : ["Bundle of Magma Arrows", 32000, 1],
+	"POTION_WISP_ICE" : ["Wisp's Ice-Flavored Water Potion", 20000, 2],
+	"MANA_DISINTEGRATOR" : ["Mana Disintegrator", 2500, 1],
+	"SCORCHED_BOOKS" : ["Scorched Books", 10000, 1],
+	"CRUDE_GABAGOOL_DISTILLATE" : ["Gabagool Distillate", 5000, 1],
+	"KELVIN_INVERTER" : ["Kelvin Inverter", 25000, 1],
+	"SHARD_BURNINGSOUL" : ["Burningsoul Shard", 0, 1],
+	"SCORCHED_POWER_CRYSTAL" : ["Scorched Power Crystal", 350000, 1],
+	"ARCHFIEND_DICE" : ["Archfiend Dice", 0, 2],
+	"ENCHANTMENT_SMOLDERING_6" : ["Smoldering VI", 0, 1],
+	"FINE_OPAL_GEM" : ["Fine Opal Gem", 25600, 1],
+	"SHARD_PARAGON" : ["Paragon Shard", 0, 1],
+	"RUNE_FIERY_BURST" : ["Fiery Burst Rune I", 1, 2],
+	"HIGH_CLASS_ARCHFIEND_DICE" : ["High Class Archfiend Dice", 0, 2],
+	"SUBZERO_INVERTER" : ["Subzero Inverter", 0, 1],
+	"WILSON_ENGINEERING_PLANS" : ["Wilson's Engineering Plans", 0, 2],
+	"ENCHANTMENT_SHARPNESS_7" : ["Sharpness VII", 0, 1],
+	"DYE_FLAME" : ["Flame Dye", 0, 2]
+}
