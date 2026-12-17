@@ -73,7 +73,7 @@ export let get_value; {
 export let tax; {
 	const tax_table = [1, 4];
 	tax = (value, type, bazaar_flipper_level = 2, derpy = 0) => {
-		const tax_rate = tax_table[derpy];
+		const tax_rate = tax_table[+derpy];
 
 		if (type == BAZAAR) return value * (1 - (0.0125 - 0.00125 * bazaar_flipper_level) * tax_rate);
 
