@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+		<title>optimal rngmeter solver</title>
+		<meta name="description" content="finds the mathematically optimal cutoff for rngmeter for minimizing trials per drop">
+		<meta name="robots" content="index, follow, max-image-preview:large">
+		<meta name="author" content="optimal rngmeter solver">
+
+		<meta property="og:type" content="website">
+		<meta property="og:site_name" content="optimal rngmeter solver">
+		<meta property="og:title" content="optimal rngmeter solver">
+		<meta property="og:description" content="finds the mathematically optimal cutoff for rngmeter for minimizing trials per drop">
+		<meta property="og:image:alt" content="rng meter">
+		<meta property="og:locale" content="en_US">
+
+		<link rel="icon" type="image/webp" href="/resources/skyblock/img/rngmeter.webp">
+		<link rel="stylesheet" href="/css/main.css">
+		<link rel="stylesheet" href="css.css">
+
+		<script type="module" src="js.js" defer></script>
+	</head>
+	<body>
+		<header>
+			<h1>rng meter solver</h1>
+			<p>find the optimal cutoff to toggle your rng meter!</p>
+			<p>how it works: after you gain meter progress, check it against the cutoff:</p>
+			<!-- mathml? never heard of her :pleading_face: -->
+			<ul>
+				<li><b>select</b> the item if <code>meter &lt; cutoff</code> or <code>meter ≥ 100%</code>;</li>
+				<li><b>deselect</b> if <code>cutoff &lt; meter &lt; 100%</code>.</li>
+			</ul>
+		</header>
+
+		<main>
+			<section class="card">
+				<div class="field_group">
+					<label for="drop_chance">drop chance per trial (%)</label>
+					<input inputmode="numeric" id="drop_chance" placeholder="0.75">
+				</div>
+
+				<div class="field_group">
+					<label for="meter_per_trial">rng meter gain per trial</label>
+					<input inputmode="numeric" id="meter_per_trial" placeholder="550">
+				</div>
+
+				<div class="field_group">
+					<label for="max_meter">required rng meter</label>
+					<input inputmode="numeric" id="max_meter" placeholder="200000">
+				</div>
+			</section>
+
+			<section class="card">
+				<div class="field_group">
+					<label for="cutoff">optimal cutoff</label>
+					<output id="cutoff">/</output>
+				</div>
+
+				<div class="field_group">
+					<label for="average_trials">avg. trials / drop (always on)</label>
+					<output id="average_trials">/</output>
+				</div>
+
+				<div class="field_group">
+					<label for="average_trials_optimal">avg. trials / drop (optimal)</label>
+					<output id="average_trials_optimal">/</output>
+				</div>
+			</section>
+		</main>
+
+		<footer>
+			<p>read about the <a href="https://hypixel.net/threads/the-optimal-strategy-for-rng-meter-use-high-effort.6173031/">math behind this</a>.</p>
+		</footer>
+	</body>
+</html>

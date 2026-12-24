@@ -1,5 +1,7 @@
 {
 	"SLAYER_BLAZE_1" : {
+		"name"  : "Inferno Demonlord I",
+		"type"  : 3,
 		"level" : 436,
 		"exp"   : 5,
 		"coins" : 1,
@@ -9,6 +11,8 @@
 		]
 	},
 	"SLAYER_BLAZE_2" : {
+		"name"  : "Inferno Demonlord II",
+		"type"  : 3, 
 		"level" : 551,
 		"exp"   : 5,
 		"coins" : 1,
@@ -27,6 +31,8 @@
 		]
 	},
 	"SLAYER_BLAZE_3" : {
+		"name"  : "Inferno Demonlord III",
+		"type"  : 3,
 		"level" : 695,
 		"exp"   : 5,
 		"coins" : 1,
@@ -48,6 +54,8 @@
 		]
 	},
 	"SLAYER_BLAZE_4" : {
+		"name"  : "Inferno Demonlord IV",
+		"type"  : 3,
 		"level" : 825,
 		"exp"   : 5,
 		"coins" : 1,
@@ -73,6 +81,52 @@
 			["WILSON_ENGINEERING_PLANS", 1, 1000],
 			["ENCHANTMENT_SHARPNESS_7", 1, 2000],
 			["DYE_FLAME", 1, 250000]
+		]
+	},
+	"SLAYER_BLAZE_DEMON_1" : {
+		"name"  : "Quazii",
+		"type"  : 0, 
+		"level" : 999,
+		"exp"   : 10,
+		"coins" : 155,
+		"loot"  : []
+	},
+	"SLAYER_BLAZE_DEMON_2" : {
+		"name"  : "Typhoeus",
+		"type"  : 0, 
+		"level" : 999,
+		"exp"   : 10,
+		"coins" : 155,
+		"loot"  : []
+	},
+	"SLAYER_BLAZE_MINI_1" : {
+		"name"  : "Flare Demon",
+		"type"  : 5, 
+		"level" : 381,
+		"exp"   : 2857,
+		"coins" : 1,
+		"loot"  : [
+			["DERELICT_ASHE", 1, 1]
+		]
+	},	
+	"SLAYER_BLAZE_MINI_2" : {
+		"name"  : "Kindleheart Demon",
+		"type"  : 5,
+		"level" : 456,
+		"exp"   : 3420,
+		"coins" : 1,
+		"loot"  : [
+			["DERELICT_ASHE", 2, 1]
+		]
+	},
+	"SLAYER_BLAZE_MINI_3" : {
+		"name"  : "Burningsoul Demon",
+		"type"  : 5,
+		"level" : 522,
+		"exp"   : 3915,
+		"coins" : 1,
+		"loot"  : [
+			["DERELICT_ASHE", 5, 1]
 		]
 	}
 }

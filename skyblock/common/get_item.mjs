@@ -1,4 +1,8 @@
-const items = {};
+/**
+ * map of item id to its data
+ * @type {Object<string, { name: string, npc: number, market_type: string }>}
+ */
+export const items = {};
 
 fetch("/resources/skyblock/data/items.json")
 .then(response => {

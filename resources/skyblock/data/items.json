@@ -18,5 +18,10 @@
 	"SUBZERO_INVERTER" : ["Subzero Inverter", 0, 1],
 	"WILSON_ENGINEERING_PLANS" : ["Wilson's Engineering Plans", 0, 2],
 	"ENCHANTMENT_SHARPNESS_7" : ["Sharpness VII", 0, 1],
-	"DYE_FLAME" : ["Flame Dye", 0, 2]
+	"DYE_FLAME" : ["Flame Dye", 0, 2],
+	"INFERNO_FRAGMENT" : ["Inferno Fragment", 10000, 1],
+	"VOIDGLOOM_FRAGMENT" : ["Voidgloom Fragment", 10000, 1],
+	"SVEN_FRAGMENT" : ["Sven Fragment", 10000, 1],
+	"TARANTULA_FRAGMENT" : ["Tarantula Fragment", 10000, 1],
+	"REVENANT_FRAGMENT" : ["Revenant Fragment", 10000, 1]
 }
